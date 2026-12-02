@@ -54,11 +54,12 @@ new class extends Component
 <button type="button" wire:click="toggle" wire:loading.attr="disabled"
     aria-pressed="{{ $following ? 'true' : 'false' }}" @class([
         'group inline-flex cursor-pointer items-center justify-center border transition-colors disabled:cursor-wait disabled:opacity-50',
-        'size-8 rounded-full' => $compact,
+        'size-8 rounded-full ring-2 ring-tlbx-bg' => $compact,
         'gap-1.5 rounded-sm px-3 py-1 text-[10px] font-semibold tracking-[0.15em] uppercase' => ! $compact,
         'border-transparent bg-tlbx-primary text-white hover:bg-tlbx-border' => $following && $compact,
         'border-transparent bg-tlbx-primary/15 text-tlbx-primary hover:border-tlbx-border hover:bg-transparent hover:text-tlbx-muted' => $following && ! $compact,
-        'border-tlbx-border text-zinc-900 hover:border-tlbx-primary hover:text-tlbx-primary dark:text-white' => ! $following,
+        'border-transparent bg-tlbx-border text-zinc-900 hover:bg-tlbx-primary hover:text-white dark:text-white' => ! $following && $compact,
+        'border-tlbx-border text-zinc-900 hover:border-tlbx-primary hover:text-tlbx-primary dark:text-white' => ! $following && ! $compact,
     ])>
     @if ($compact)
         <span class="sr-only">{{ __('Follow :name', ['name' => $user->name]) }}</span>
