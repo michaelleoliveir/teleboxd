@@ -20,6 +20,9 @@
                     <flux:sidebar.item icon="fire" :href="route('reviews.popular')" :current="request()->routeIs('reviews.popular')" wire:navigate>
                         {{ __('Popular reviews') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.index', 'users.all')" wire:navigate>
+                        {{ __('Members') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

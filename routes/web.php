@@ -20,6 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereIn('type', ['following', 'followers'])
         ->name('users.follows');
     Route::livewire('/reviews/popular', 'pages::reviews.popular')->name('reviews.popular');
+
+    Route::livewire('/members', 'pages::users.index')->name('users.index');
+    Route::livewire('/members/all', 'pages::users.all')->name('users.all');
 });
 
 require __DIR__.'/settings.php';

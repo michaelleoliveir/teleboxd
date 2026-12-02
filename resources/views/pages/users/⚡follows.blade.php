@@ -67,41 +67,9 @@ new class extends Component
             {{ $type === 'following' ? __('Not following anyone yet.') : __('No followers yet.') }}
         </p>
     @else
-        @php $columns = 'grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_4.5rem_2rem]'; @endphp
-
-        <div wire:loading.class="opacity-50" class="divide-y divide-tlbx-border border-b border-tlbx-border transition-opacity mt-4">
+        <div wire:loading.class="opacity-50" class="mt-4 divide-y divide-tlbx-border border-b border-tlbx-border transition-opacity">
             @foreach ($this->people as $person)
-                <div wire:key="person-{{ $person->id }}" class="{{ $columns }} py-2.5 text-xs text-tlbx-muted">
-                    <a href="{{ route('users.profile', $person) }}" wire:navigate class="group flex min-w-0 items-center gap-2.5">
-                        <flux:avatar circle :name="$person->name" :initials="$person->initials()" :src="$person->avatar_url" />
-                        <span class="min-w-0">
-                            <span class="block truncate text-base leading-tight font-semibold text-zinc-900 transition-colors group-hover:text-tlbx-blue dark:text-white">{{ $person->name }}</span>
-                            <span class="block truncate">
-                                {{ trans_choice(':count follower|:count followers', $person->followers_count) }}, {{ __('following :count', ['count' => $person->following_count]) }}
-                            </span>
-                        </span>
-                    </a>
-
-                    <span class="flex items-center gap-1.5 tabular-nums max-sm:hidden">
-                        <flux:icon.eye variant="micro" class="size-4 text-tlbx-primary" />
-                        <span class="sr-only">{{ __('Watched') }}</span>
-                        {{ $person->watched_count }}
-                    </span>
-                    <span class="flex items-center gap-1.5 tabular-nums max-sm:hidden">
-                        <flux:icon.pencil-square variant="micro" class="size-4 text-tlbx-blue" />
-                        <span class="sr-only">{{ __('Reviews') }}</span>
-                        {{ $person->reviews_count }}
-                    </span>
-                    <span class="flex items-center gap-1.5 tabular-nums max-sm:hidden">
-                        <flux:icon.heart variant="micro" class="size-4 text-tlbx-orange" />
-                        <span class="sr-only">{{ __('Favorites') }}</span>
-                        {{ $person->favorites_count }}
-                    </span>
-
-                    @if ($person->id !== \Illuminate\Support\Facades\Auth::id())
-                        <livewire:pages::users.follow-button :user="$person" :compact="true" :key="'follow-' . $person->id" />
-                    @endif
-                </div>
+                <x-user-row :person="$person" wire:key="person-{{ $person->id }}" />
             @endforeach
         </div>
 
