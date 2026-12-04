@@ -41,27 +41,80 @@
         </section>
     @endif
 
-    {{-- Placeholder: friends activity and "popular with friends" depend on the social layer
-        (following, reviews) which doesn't exist yet. Mock content for visual validation only —
-        replace with real queries once that feature ships. --}}
     <div class="mb-10 grid grid-cols-1 gap-10 md:grid-cols-2">
-        <div>
+        <section>
             <div class="mb-3 text-xs tracking-[0.2em] text-tlbx-muted uppercase">{{ __('Friends activity') }}</div>
-            <div class="flex flex-col gap-3 font-serif text-sm text-zinc-900 dark:text-white">
-                <div><span class="italic">Jonas</span> rated <span class="font-bold">Silo</span> ★★★★★</div>
-                <div><span class="italic">Renata</span> watched episode 4 of <span class="font-bold">FROM</span></div>
-                <div><span class="italic">Pedro</span> commented on <span class="font-bold">The Rookie</span></div>
-            </div>
-        </div>
-        <div>
-            <div class="mb-3 text-xs tracking-[0.2em] text-tlbx-muted uppercase">{{ __('Popular with friends') }}</div>
-            <div class="flex items-center">
-                <span class="-mr-2 flex size-9 items-center justify-center rounded-full border-2 border-tlbx-bg bg-tlbx-primary text-sm font-bold text-white">M</span>
-                <span class="-mr-2 flex size-9 items-center justify-center rounded-full border-2 border-tlbx-bg bg-tlbx-orange text-sm font-bold text-white">J</span>
-                <span class="flex size-9 items-center justify-center rounded-full border-2 border-tlbx-bg bg-sky-400 text-sm font-bold text-white">R</span>
-                <span class="ml-3 font-serif text-sm text-tlbx-muted italic">{{ __('watching House of the Dragon') }}</span>
-            </div>
-        </div>
+
+            @if ($activity->isEmpty())
+                <div class="flex flex-col items-start gap-1">
+                    <p class="font-serif text-base text-zinc-900 italic dark:text-white">{{ __('Nothing here yet.') }}</p>
+                    <p class="text-xs text-tlbx-muted">{{ __('Follow people to see what they rate, favorite and like.') }}</p>
+                    <a href="{{ route('users.index') }}" wire:navigate
+                        class="mt-2 text-[10px] tracking-[0.15em] text-tlbx-primary uppercase underline-offset-4 hover:underline">
+                        {{ __('Find members') }}
+                    </a>
+                </div>
+            @else
+                <ul class="flex flex-col gap-3 font-serif text-sm text-zinc-900 dark:text-white">
+                    @foreach ($activity as $item)
+                        <li>
+                            <span>
+                                <a href="{{ route('users.profile', $item->actor) }}" wire:navigate class="italic hover:text-tlbx-primary">{{ $item->actor->name }}</a>
+
+                                @if ($item->type === 'review')
+                                    {{ __('rated') }}
+                                    <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
+                                    <span class="text-tlbx-orange" aria-label="{{ trans_choice(':count star|:count stars', $item->review->rating) }}">{{ str_repeat('★', $item->review->rating) }}</span>
+                                @elseif ($item->type === 'favorite')
+                                    {{ __('favorited') }}
+                                    <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
+                                @else
+                                    {{ __('liked') }}
+                                    @if ($item->review->user)
+                                        <a href="{{ route('users.profile', $item->review->user) }}" wire:navigate class="italic hover:text-tlbx-primary">{{ $item->review->user->name }}</a>{{ __("'s review of") }}
+                                    @else
+                                        {{ __('a review of') }}
+                                    @endif
+                                    <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
+                                @endif
+                            </span>
+                            <time datetime="{{ $item->occurredAt->toIso8601String() }}" class="ml-2 font-sans text-xs whitespace-nowrap text-tlbx-muted">
+                                {{ $item->occurredAt->diffForHumans(short: true) }}
+                            </time>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section>
+            <div class="mb-3 text-xs tracking-[0.2em] text-tlbx-muted uppercase">{{ __('Popular this week') }}</div>
+
+            @if ($popular->isEmpty())
+                <div class="flex flex-col items-start gap-1">
+                    <p class="font-serif text-base text-zinc-900 italic dark:text-white">{{ __('A quiet week so far.') }}</p>
+                    <p class="text-xs text-tlbx-muted">{{ __('Shows people watch this week will show up here.') }}</p>
+                </div>
+            @else
+                <div class="grid grid-cols-5 gap-3">
+                    @foreach ($popular as $show)
+                        <a href="{{ route('shows.show', $show) }}" wire:navigate class="group min-w-0">
+                            <div class="aspect-2/3 overflow-hidden rounded-md border border-tlbx-border bg-tlbx-card">
+                                @if ($show->poster_path)
+                                    <img src="https://image.tmdb.org/t/p/w185{{ $show->poster_path }}" alt="{{ $show->name }}"
+                                        loading="lazy" class="h-full w-full object-cover transition-opacity group-hover:opacity-80" />
+                                @else
+                                    <div class="tlbx-stripe h-full w-full"></div>
+                                @endif
+                            </div>
+                            <div class="mt-1.5 truncate text-[11px] text-tlbx-muted">
+                                {{ trans_choice(':count watching|:count watching', $show->watchers_count) }}
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
     </div>
 
     @if ($actors->isNotEmpty())

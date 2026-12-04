@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Show;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -71,5 +72,23 @@ class WatchStatsService
             ->havingRaw('COUNT(*) = shows.number_of_seasons')
             ->select('shows.id')
             ->count();
+    }
+
+    /**
+     * @return Collection<int, Show>
+    */
+    public function mostWatchedSince(CarbonImmutable $since, int $limit = 5): Collection
+    {
+        return Show::query()
+            ->select('shows.*')
+            ->selectRaw('count(distinct watched_seasons.user_id) as watchers_count')
+            ->join('seasons', 'seasons.show_id', '=', 'shows.id')
+            ->join('watched_seasons', 'watched_seasons.season_id', '=', 'seasons.id')
+            ->where('watched_seasons.updated_at', '>=', $since)
+            ->groupBy('shows.id')
+            ->orderByDesc('watchers_count')
+            ->orderBy('shows.id')
+            ->limit($limit)
+            ->get();
     }
 }
