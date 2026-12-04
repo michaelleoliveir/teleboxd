@@ -23,6 +23,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('/members', 'pages::users.index')->name('users.index');
     Route::livewire('/members/all', 'pages::users.all')->name('users.all');
+
+    Route::livewire('/activity', 'pages::activity.index')->name('activity.index');
 });
 
 require __DIR__.'/settings.php';

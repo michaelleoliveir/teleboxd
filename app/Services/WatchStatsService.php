@@ -76,7 +76,7 @@ class WatchStatsService
 
     /**
      * @return Collection<int, Show>
-    */
+     */
     public function mostWatchedSince(CarbonImmutable $since, int $limit = 5): Collection
     {
         return Show::query()

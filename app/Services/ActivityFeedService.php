@@ -7,15 +7,14 @@ use App\Models\Review;
 use App\Models\Show;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ActivityFeedService
 {
-    /**
-     * @return Collection<int, \stdClass>
-     */
-    private function rows(User $viewer, int $limit): Collection
+    private function query(User $viewer): Builder
     {
         $following = DB::table('follows')->select('followed_id')->where('follower_id', $viewer->id);
         $activeReviews = DB::table('reviews')->select('id')->whereNull('deleted_at');
@@ -39,18 +38,15 @@ class ActivityFeedService
             ->unionAll($likes)
             ->orderByDesc('created_at')
             ->orderBy('type')
-            ->orderByDesc('subject_id')
-            ->limit($limit)
-            ->get();
+            ->orderByDesc('subject_id');
     }
 
     /**
+     * @param  Collection<int, \stdClass>  $rows
      * @return Collection<int, ActivityItem>
      */
-    public function recentFor(User $viewer, int $limit = 6): Collection
+    private function hydrate(Collection $rows): Collection
     {
-        $rows = $this->rows($viewer, $limit);
-
         $reviewIds = $rows->whereIn('type', ['review', 'review_like'])->pluck('subject_id');
         $showsIds = $rows->where('type', 'favorite')->pluck('subject_id');
 
@@ -74,5 +70,28 @@ class ActivityFeedService
             ),
             default => throw new \LogicException("Tipo desconhecido: {$row->type}"),
         });
+    }
+
+    /**
+     * @return Collection<int, ActivityItem>
+     */
+    public function recentFor(User $viewer, int $limit = 6): Collection
+    {
+        return $this->hydrate($this->query($viewer)->limit($limit)->get());
+    }
+
+    /**
+     * @return Paginator<int, ActivityItem>
+     */
+    public function paginateFor(User $viewer, int $perPage = 20): Paginator
+    {
+        $currentPage = Paginator::resolveCurrentPage();
+
+        $rows = $this->query($viewer)
+            ->offset(($currentPage - 1) * $perPage)
+            ->limit($perPage + 1)
+            ->get();
+
+        return new Paginator($this->hydrate($rows), $perPage, $currentPage);
     }
 }
