@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Show;
+use App\Services\ActivityFeedService;
 use App\Services\WatchStatsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 
 class ShowController extends Controller
 {
-    public function index(WatchStatsService $service): View
+    public function index(WatchStatsService $service, ActivityFeedService $feedService): View
     {
         $user = Auth::user();
 
@@ -26,7 +27,10 @@ class ShowController extends Controller
         $hoursWatched = $service->hoursWatched($user);
         $showsCompleted = $service->showsCompletedCount($user);
 
-        return view('main', compact('shows', 'actors', 'episodesWatched', 'hoursWatched', 'showsCompleted'));
+        $activity = $feedService->recentFor($user);
+        $popular = $service->mostWatchedSince(now()->subWeek());
+
+        return view('main', compact('shows', 'actors', 'episodesWatched', 'hoursWatched', 'showsCompleted', 'activity', 'popular'));
     }
 
     public function show(Show $show): View
