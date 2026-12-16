@@ -43,7 +43,15 @@
 
     <div class="mb-10 grid grid-cols-1 gap-10 md:grid-cols-2">
         <section>
-            <div class="mb-3 text-xs tracking-[0.2em] text-tlbx-muted uppercase">{{ __('Friends activity') }}</div>
+            <div class="mb-3 flex items-baseline justify-between gap-4">
+                <div class="text-xs tracking-[0.2em] text-tlbx-muted uppercase">{{ __('Friends activity') }}</div>
+                @if ($activity->isNotEmpty())
+                    <a href="{{ route('activity.index') }}" wire:navigate
+                        class="text-[10px] tracking-[0.15em] text-tlbx-muted uppercase underline-offset-4 hover:text-tlbx-primary hover:underline">
+                        {{ __('View all') }}
+                    </a>
+                @endif
+            </div>
 
             @if ($activity->isEmpty())
                 <div class="flex flex-col items-start gap-1">
