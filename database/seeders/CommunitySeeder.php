@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Review;
+use App\Models\Season;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Seeder;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +20,8 @@ class CommunitySeeder extends Seeder
     {
         $users = $this->seedUsers();
         $this->seedFollows($users);
+        $this->seedWatched($users);
+        $this->seedReviews($users);
     }
 
     /**
@@ -65,5 +69,60 @@ class CommunitySeeder extends Seeder
         }
 
         User::find(1)?->following()->syncWithoutDetaching($users->random(10)->modelKeys());
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    private function seedWatched(Collection $users): void
+    {
+        $seasonsByShow = Season::where('episode_count', '>', 0)
+            ->orderBy('season_number')
+            ->get(['id', 'show_id', 'season_number', 'episode_count'])
+            ->groupBy('show_id');
+
+        foreach ($users as $user) {
+            $attach = [];
+
+            foreach ($seasonsByShow->keys()->random(rand(2, 8)) as $showId) {
+                $seasons = $seasonsByShow[$showId];
+                $watchedUntil = rand(1, $seasons->count());
+
+                foreach ($seasons->take($watchedUntil) as $index => $season) {
+                    $date = rand(1, 4) === 1
+                        ? fake()->dateTimeBetween('-7 days')
+                        : fake()->dateTimeBetween('-60 days', '-8 days');
+
+                    $attach[$season->id] = [
+                        'last_watched_episode' => $index === $watchedUntil - 1 ? rand(1, $season->episode_count) : $season->episode_count,
+                        'created_at' => $date,
+                        'updated_at' => $date,
+                    ];
+                }
+
+            }
+
+            $user->watchedSeasons()->attach($attach);
+        }
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    private function seedReviews(Collection $users): void
+    {
+        foreach ($users as $user) {
+            $watchedShowIds = $user->watchedSeasons()->pluck('seasons.show_id')->unique();
+
+            $toReview = $watchedShowIds->random(min(rand(0, 4), $watchedShowIds->count()));
+
+            foreach ($toReview as $showId) {
+                Review::factory()->create([
+                    'user_id' => $user->id,
+                    'show_id' => $showId,
+                    'created_at' => fake()->dateTimeBetween('-60 days')
+                ]);
+            }
+        }
     }
 }

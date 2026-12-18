@@ -17,10 +17,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[ObservedBy(ReviewObserver::class)]
 class Review extends Model
 {
-    use SoftDeletes;
-
     /** @use HasFactory<ReviewFactory> */
     use HasFactory;
+
+    use SoftDeletes;
 
     protected $casts = [
         'rating' => 'integer',
