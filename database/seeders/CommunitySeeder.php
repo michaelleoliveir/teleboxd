@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Review;
+use App\Models\ReviewLike;
 use App\Models\Season;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,6 +23,8 @@ class CommunitySeeder extends Seeder
         $this->seedFollows($users);
         $this->seedWatched($users);
         $this->seedReviews($users);
+        $this->seedLikes($users);
+        $this->seedFavorites($users);
     }
 
     /**
@@ -31,7 +34,7 @@ class CommunitySeeder extends Seeder
     {
         $users = User::factory()
             ->count(40)
-            ->state(fn() => ['email' => fake()->unique()->userName() . '@seed.teleboxd.test'])
+            ->state(fn () => ['email' => fake()->unique()->userName().'@seed.teleboxd.test'])
             ->create();
 
         foreach ($users as $user) {
@@ -120,9 +123,55 @@ class CommunitySeeder extends Seeder
                 Review::factory()->create([
                     'user_id' => $user->id,
                     'show_id' => $showId,
-                    'created_at' => fake()->dateTimeBetween('-60 days')
+                    'created_at' => fake()->dateTimeBetween('-60 days'),
                 ]);
             }
+        }
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    private function seedLikes(Collection $users): void
+    {
+        $reviews = Review::all(['id', 'user_id', 'created_at']);
+
+        foreach ($users as $user) {
+            $others = $reviews->where('user_id', '!=', $user->id);
+            $toLike = $others->random(min(rand(0, 10), $others->count()));
+
+            foreach ($toLike as $review) {
+                ReviewLike::forceCreate([
+                    'review_id' => $review->id,
+                    'user_id' => $user->id,
+                    'created_at' => fake()->dateTimeBetween($review->created_at),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    private function seedFavorites(Collection $users): void
+    {
+        foreach ($users as $user) {
+            $attach = [];
+
+            $watchedShowIds = $user->watchedSeasons()->pluck('seasons.show_id')->unique();
+
+            $toFavorite = $watchedShowIds->random(min(rand(0, 4), $watchedShowIds->count()));
+
+            foreach ($toFavorite as $showId) {
+                $date = fake()->dateTimeBetween('-60 days');
+
+                $attach[$showId] = [
+                    'created_at' => $date,
+                    'updated_at' => $date,
+                ];
+            }
+
+            $user->favorites()->attach($attach);
         }
     }
 }
