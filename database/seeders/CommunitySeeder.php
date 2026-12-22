@@ -14,11 +14,15 @@ use Illuminate\Support\Facades\Storage;
 
 class CommunitySeeder extends Seeder
 {
+    private const EMAIL_DOMAIN = '@seed.teleboxd.test';
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->cleanup();
+
         $users = $this->seedUsers();
         $this->seedFollows($users);
         $this->seedWatched($users);
@@ -34,7 +38,7 @@ class CommunitySeeder extends Seeder
     {
         $users = User::factory()
             ->count(40)
-            ->state(fn () => ['email' => fake()->unique()->userName().'@seed.teleboxd.test'])
+            ->state(fn () => ['email' => fake()->unique()->userName() . self::EMAIL_DOMAIN])
             ->create();
 
         foreach ($users as $user) {
@@ -173,5 +177,14 @@ class CommunitySeeder extends Seeder
 
             $user->favorites()->attach($attach);
         }
+    }
+
+    private function cleanup(): void
+    {
+        $ids = User::where('email', 'like', '%' . self::EMAIL_DOMAIN)->pluck('id');
+
+        ReviewLike::whereIn('user_id', $ids)->get()->each->delete();
+        Review::whereIn('user_id', $ids)->get()->each->forceDelete();
+        User::whereIn('id', $ids)->get()->each->delete();
     }
 }
