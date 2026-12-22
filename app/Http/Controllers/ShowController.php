@@ -28,9 +28,8 @@ class ShowController extends Controller
         $showsCompleted = $service->showsCompletedCount($user);
 
         $activity = $feedService->recentFor($user);
-        $popular = $service->mostWatchedSince(now()->subWeek());
 
-        return view('main', compact('shows', 'actors', 'episodesWatched', 'hoursWatched', 'showsCompleted', 'activity', 'popular'));
+        return view('main', compact('shows', 'actors', 'episodesWatched', 'hoursWatched', 'showsCompleted', 'activity'));
     }
 
     public function show(Show $show): View

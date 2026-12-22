@@ -108,24 +108,7 @@ new #[Title('Activity |')] class extends Component
 
                                 <div class="min-w-0 flex-1">
                                     <p class="font-serif text-sm text-zinc-900 dark:text-white">
-                                        <a href="{{ route('users.profile', $item->actor) }}" wire:navigate class="italic hover:text-tlbx-primary">{{ $item->actor->name }}</a>
-
-                                        @if ($item->type === 'review')
-                                            {{ __('rated') }}
-                                            <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
-                                            <span class="text-tlbx-orange" aria-label="{{ trans_choice(':count star|:count stars', $item->review->rating) }}">{{ str_repeat('★', $item->review->rating) }}</span>
-                                        @elseif ($item->type === 'favorite')
-                                            {{ __('favorited') }}
-                                            <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
-                                        @else
-                                            {{ __('liked') }}
-                                            @if ($item->review->user)
-                                                <a href="{{ route('users.profile', $item->review->user) }}" wire:navigate class="italic hover:text-tlbx-primary">{{ $item->review->user->name }}</a>{{ __("'s review of") }}
-                                            @else
-                                                {{ __('a review of') }}
-                                            @endif
-                                            <a href="{{ route('shows.show', $item->show) }}" wire:navigate class="font-bold hover:text-tlbx-primary">{{ $item->show->name }}</a>
-                                        @endif
+                                        <x-activity-sentence :item="$item" />
 
                                         <time datetime="{{ $item->occurredAt->toIso8601String() }}" class="ml-2 font-sans text-xs whitespace-nowrap text-tlbx-muted">
                                             {{ $item->occurredAt->format('H:i') }}
